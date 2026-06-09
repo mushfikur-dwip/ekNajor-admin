@@ -82,6 +82,8 @@ Anthropic remains supported as an optional fallback with `AI_PROVIDER="anthropic
 
 - Set `DATABASE_URL`, `AUTH_SECRET`, `CRON_SECRET`, and the selected AI provider key.
 - Set `AI_PROVIDER` to `openrouter` for testing or `openai` for production.
+- For OpenRouter, set `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_SITE_URL`, and `OPENROUTER_APP_NAME`.
+- For OpenAI, set `OPENAI_API_KEY` and `OPENAI_MODEL`.
 - Run `npm run db:push` against the production database.
 - Run `ADMIN_DEFAULT_PASSWORD="a-strong-password" npm run db:seed` once.
 - Login and immediately change the admin password from the overview page.
