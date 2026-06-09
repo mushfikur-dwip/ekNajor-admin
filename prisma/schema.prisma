@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  editor
+}
+
+enum SourceReliability {
+  ok
+  slow
+  down
+}
+
+enum SummaryStatus {
+  pending
+  published
+  rejected
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String?
+  role         UserRole  @default(editor)
+  editedItems  Summary[] @relation("SummaryEditor")
+  createdAt    DateTime  @default(now())
+}
+
+model Source {
+  id                String            @id @default(cuid())
+  name              String
+  url               String
+  rssUrl            String            @unique
+  defaultCategoryId String?
+  defaultCategory   Category?         @relation(fields: [defaultCategoryId], references: [id])
+  enabled           Boolean           @default(true)
+  reliability       SourceReliability @default(ok)
+  lastFetchedAt     DateTime?
+  articles          Article[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  color     String
+  order     Int       @default(0)
+  sources   Source[]
+  summaries Summary[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Article {
+  id            String    @id @default(cuid())
+  sourceId      String
+  source        Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  originalTitle String
+  originalBody  String
+  originalUrl   String    @unique
+  imageUrl      String?
+  fetchedAt     DateTime  @default(now())
+  summaries     Summary[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Summary {
+  id          String        @id @default(cuid())
+  articleId   String
+  article     Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  headline    String
+  summary     String
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id])
+  status      SummaryStatus @default(pending)
+  aiGenerated Boolean       @default(true)
+  editedById  String?
+  editedBy    User?         @relation("SummaryEditor", fields: [editedById], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status])
+}
